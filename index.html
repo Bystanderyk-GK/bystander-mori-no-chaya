@@ -42,6 +42,7 @@ small{white-space:pre-line;display:block}
 .coursecard button{display:flex;justify-content:space-between;align-items:center;margin:0;border:2px solid #fff;border-radius:14px}
 .cicon{font-size:26px}
 .intro{white-space:pre-line;text-align:center;line-height:1.6}
+.adslot{margin:14px auto;min-height:100px}
 .desc{white-space:pre-line;text-align:center;font-size:14px;opacity:.85;margin:2px 0 8px;line-height:1.5}
 .say{color:#2c2320;position:relative;display:inline-block;background:rgba(255,252,240,.95);border:2px solid #b98a5a;border-radius:16px;padding:10px 18px;font-weight:800;font-size:19px;margin:6px 0}
 .say::after{content:'';position:absolute;left:50%;top:-12px;margin-left:-8px;border:8px solid transparent;border-bottom-color:#b98a5a;border-top:0}
@@ -105,7 +106,7 @@ function finish(){
  clearInterval(timer);save.best[course]=Math.max(save.best[course],score);keep();app.innerHTML='';
  add('div','🍡🍵',app,'dango');add('h1','おつかれさまでした');add('p','また杜の茶屋へどうぞ。');add('div',score+'点',app,'big');
  const n=course+1;if(n<3&&open(n))add('p',names[n]+'が遊べます。');
- btn('もう一度',()=>start(course));btn('コース選択へ',menu);add('div','PR:広告・アフィリエイト枠(試作のため中身はありません)',app,'card sub');
+ btn('もう一度',()=>start(course));btn('コース選択へ',menu);add('div','PR',app,'sub');const ad=add('div','',app,'adslot');if(window._adNode){ad.append(window._adNode)}else{ad.innerHTML='<div class="admax-ads" data-admax-id="de6b26fa5096118ebfd48348b697de59" style="display:inline-block;"></div>';(window.admaxads=window.admaxads||[]).push({admax_id:'de6b26fa5096118ebfd48348b697de59',type:'banner'});const sc=document.createElement('script');sc.src='https://adm.shinobi.jp/st/t.js';sc.async=true;document.body.append(sc);window._adNode=ad.firstChild}
 }
 menu();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
