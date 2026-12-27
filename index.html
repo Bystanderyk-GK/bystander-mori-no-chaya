@@ -42,7 +42,7 @@ small{white-space:pre-line;display:block}
 .coursecard button{display:flex;justify-content:space-between;align-items:center;margin:0;border:2px solid #fff;border-radius:14px}
 .cicon{font-size:26px}
 .intro{white-space:pre-line;text-align:center;line-height:1.6}
-.adslot{margin:14px auto;min-height:100px}.finishbtn{color:#000;display:block;width:78%;margin:12px auto;padding:15px;border:2px solid #b98a5a;background:#fff8ec}
+.adslot{margin:14px auto;min-height:100px}.record{background:#fff8ec;border:2px solid #b98a5a;border-radius:16px;padding:10px;margin:14px 0;color:#2c2320}.record h2{margin:2px 0 10px;font-size:18px}.record .row{display:flex;gap:8px}.record .col{flex:1;background:#fff;border:1.5px solid #b98a5a;border-radius:12px;padding:6px 2px}.record img{width:100%;height:74px;object-fit:cover;object-position:center 20%;border-radius:8px}.record .nm{font-size:12px;font-weight:700;margin-top:4px}.record .sc{font-size:26px;font-weight:800;color:#8e2f3c}.finishbtn{color:#000;display:block;width:78%;margin:12px auto;padding:15px;border:2px solid #b98a5a;background:#fff8ec}
 .desc{white-space:pre-line;text-align:center;font-size:14px;opacity:.85;margin:2px 0 8px;line-height:1.5}
 .say{color:#2c2320;position:relative;display:inline-block;background:rgba(255,252,240,.95);border:2px solid #b98a5a;border-radius:16px;padding:10px 18px;font-weight:800;font-size:19px;margin:6px 0}
 .say::after{content:'';position:absolute;left:50%;top:-12px;margin-left:-8px;border:8px solid transparent;border-bottom-color:#b98a5a;border-top:0}
@@ -106,7 +106,28 @@ function finish(){
  clearInterval(timer);save.best[course]=Math.max(save.best[course],score);keep();app.innerHTML='';
  add('div','🍡🍵',app,'dango');add('h1','おつかれさまでした');add('p','また杜の茶屋へどうぞ。');add('div',score+'点',app,'big');
  const n=course+1;if(n<3&&open(n))add('p',names[n]+'が遊べます。');
+ const rec=add('div','',app,'record');rec.innerHTML='<h2>杜の茶屋　わたしの記録</h2><div class="row">'+names.map((nm,i)=>'<div class="col"><img src="'+['art.jpg','art2.jpg','art3.jpg'][i]+'" alt=""><div class="nm">'+nm+'</div><div class="sc">'+save.best[i]+'点</div></div>').join('')+'</div>';
+ const sb=btn('記録を共有',shareRecord);sb.className='finishbtn';
  add('p','ボタンを選んでね');const b1=btn('もう一度遊ぶ',()=>start(course));const b2=btn('コース選択へ戻る',menu);[b1,b2].forEach(b=>{b.className='finishbtn';b.disabled=true;setTimeout(()=>b.disabled=false,800)});add('div','PR',app,'sub');const ad=add('div','',app,'adslot');if(window._adNode){ad.append(window._adNode)}else{ad.innerHTML='<div class="admax-ads" data-admax-id="de6b26fa5096118ebfd48348b697de59" style="display:inline-block;"></div>';(window.admaxads=window.admaxads||[]).push({admax_id:'de6b26fa5096118ebfd48348b697de59',type:'banner'});const sc=document.createElement('script');sc.src='https://adm.shinobi.jp/st/t.js';sc.async=true;document.body.append(sc);window._adNode=ad.firstChild}
+}
+function shareRecord(){
+ const c=document.createElement('canvas');c.width=1200;c.height=675;const x=c.getContext('2d');
+ x.fillStyle='#fff8ec';x.fillRect(0,0,1200,675);x.fillStyle='#8e2f3c';x.fillRect(0,0,1200,110);
+ x.fillStyle='#fff';x.textAlign='center';x.font='bold 52px sans-serif';x.fillText('杜の茶屋　わたしの記録',600,74);
+ const srcs=['art.jpg','art2.jpg','art3.jpg'];let loaded=0;
+ const imgs=srcs.map(src=>{const im=new Image();im.onload=()=>{if(++loaded===3)done()};im.onerror=()=>{if(++loaded===3)done()};im.src=src;return im});
+ function done(){
+  names.forEach((nm,i)=>{const bx=40+i*390;
+   x.fillStyle='#fff';x.strokeStyle='#b98a5a';x.lineWidth=4;
+   x.beginPath();if(x.roundRect)x.roundRect(bx,140,350,495,24);else x.rect(bx,140,350,495);x.fill();x.stroke();
+   if(imgs[i].naturalWidth)x.drawImage(imgs[i],0,0,imgs[i].naturalWidth,imgs[i].naturalHeight*0.72,bx+14,154,322,232);
+   x.fillStyle='#2c2320';x.font='bold 38px sans-serif';x.fillText(nm,bx+175,440);
+   x.fillStyle='#8e2f3c';x.font='bold 84px sans-serif';x.fillText(save.best[i]+'点',bx+175,545)});
+  c.toBlob(async blob=>{const file=new File([blob],'mori-no-chaya-record.png',{type:'image/png'});
+   const text='杜の茶屋の記録は、①おつり選び'+save.best[0]+'点、②ぴったり買い物'+save.best[1]+'点、③レジ打ち'+save.best[2]+'点でした。';
+   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text})}catch(e){}}
+   else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click()}},'image/png');
+ }
 }
 menu();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
